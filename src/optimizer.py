@@ -29,6 +29,32 @@ def optimize(a0, eps, eta_0, c, beta, J, M):
         a = anew
     return a, Jhistory
 
+def optimize_ncg(a0, eps, eta_0, c, beta, J, M):
+    """Non linear conjugate gradient method with the Polak-Ribiere criterion. Inputs and ouputs the same as optimize()"""
+    a = np.array(a0, dtype=float)
+    Jnew = J(a0)
+    Jhistory = [Jnew]
+    anew = a0
+    g = gradient(J, a0, eps)
+    d = -g
+    for m in range(M):
+        gold = g.copy()
+        eta = eta_0
+        dold = d.copy()
+        g = gradient(J, anew, eps)
+        PRfactor = 0 if np.dot(g, (g - gold))/np.dot(gold, gold) <= 0 else np.dot(g, (g - gold))/np.dot(gold, gold)
+        d = -g + PRfactor*dold if np.dot(-g + PRfactor*dold, g) < 0 else -g
+        Jcurrent = Jnew
+        Jnew = J(a + eta*d)
+        dotgd = np.dot(g, d)
+        while not (Jnew - Jcurrent <= c*eta*dotgd):
+            eta = beta*eta
+            Jnew = J(a + eta*d)
+        anew = a + eta*d
+        Jhistory.append(Jnew)
+        a = anew
+    return a, Jhistory
+
 def gradient(J,a,eps):
     """ Takes the vector a and finds central difference gradient of J at a for step size eps"""
     g=np.zeros(len(a))
