@@ -58,3 +58,12 @@ def test_scaled_gauss_hermite():
         analytical = moments[k]
 
         assert np.isclose(numerical[k], analytical, rtol=rtol, atol=atol)
+
+
+def test_quasistatic_average():
+    """
+    Verify that the quasistatic ensemble average is calculated correctly.
+    TBD, namely, still unsure on the structure of `quasistatic_average`. Might
+    wait on density-matrix formulation.
+    """
+    pass
