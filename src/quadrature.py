@@ -17,6 +17,9 @@ def _gauss_hermite(N_q):
     tuple:
         Quadrature nodes and weights, respectively, as `numpy.ndarray` types.
     """
+    if not isinstance(N_q, int) or N_q < 1:
+        raise ValueError('`N_q` must be a positive integer.')
+
     # Construct the Jacobi matrix (main diagonal is zero for Hermite polynomials)
     k = np.arange(1, N_q)
     b = np.sqrt(k / 2.)
@@ -49,6 +52,9 @@ def _scaled_gauss_hermite(N_q, sigma):
         Re-scaled quadrature nodes and normalised quadrature weights,
         respectively, as `numpy.ndarray` types.
     """
+    if not np.isfinite(sigma) or sigma < 0:
+        raise ValueError('`sigma` must be finite and non-negative.')
+
     nodes, weights = _gauss_hermite(N_q)
 
     nodes *= np.sqrt(2.) * sigma
@@ -64,7 +70,7 @@ def quasistatic_average(f, N_q, sigma):
     Args
     ----
     f (callable):
-        Function that accepts a noise offset and returns the final desnity
+        Function that accepts a noise offset and returns the final density
         matrix.
     N_q (int):
         Quadrature order.
@@ -76,6 +82,9 @@ def quasistatic_average(f, N_q, sigma):
     average (numpy.ndarray):
         Ensemble-averaged density matrix.
     """
+    if not callable(f):
+        raise TypeError('`f` must be callable.')
+
     nodes, weights = _scaled_gauss_hermite(N_q, sigma)
 
     average = 0.
