@@ -2,7 +2,11 @@
 
 import numpy as np
 
-from src.quadrature import _gauss_hermite, quasistatic_average
+from src.quadrature import (
+        _gauss_hermite, 
+        _scaled_gauss_hermite, 
+        quasistatic_average
+)
 
 
 def test_gauss_hermite():
@@ -27,3 +31,30 @@ def test_gauss_hermite():
             analytical = moments[k]
 
             assert np.isclose(numerical, analytical, rtol = 1e-12, atol = 1e-12)
+
+
+def test_scaled_gauss_hermite():
+    """
+    Verify that the scaled Gauss-Hermite quadrature implement reproduces the
+    zeroth, first and second moments for a zero-mean Gaussian.
+    """
+    N_q = 5
+    sigma = 0.5
+    nodes, weights = _scaled_gauss_hermite(N_q, sigma)
+
+    rtol = atol = 1e-12
+
+    # Analytical moments
+    moments = [1., 0., sigma ** 2]
+
+    # Numerical moments
+    numerical = [
+            np.sum(weights),
+            np.sum(weights * nodes),
+            np.sum(weights * nodes ** 2)
+    ]
+
+    for k in range(3):
+        analytical = moments[k]
+
+        assert np.isclose(numerical[k], analytical, rtol=rtol, atol=atol)
