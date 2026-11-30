@@ -6,7 +6,7 @@ The leakage is defined as the probability of being in the computational subspace
 
 def fidelity(p_final, p_target):
     """Calculates the fidelity between the final state and the target state"""
-    return np.abs(np.trace(np.dot(p_final, p_target)))**2
+    return np.real(np.trace(p_final @ p_target))
 
 def leakage(p_final):
     """Calculates the leakage of the final state"""

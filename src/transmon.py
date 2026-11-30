@@ -15,4 +15,4 @@ def hamiltonian(E_J, E_C,n_g,N_c):
 def N(H,N_c):
     M = H.shape[0]
     _,V = np.linalg.eigh(H)
-    return V.T @ (np.arange(-N_c,N_c+1) @ V)
+    return V.conj().T @ np.diag(np.arange(-N_c,N_c+1)) @ V
