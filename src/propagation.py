@@ -1,5 +1,5 @@
 import numpy as np
-from .quadrature import _scaled_gauss_hermite
+from .quadrature import scaled_gauss_hermite
 '''This file contains the an explicit RK method.'''
 
 c = np.array([0,1/18,1/12,1/8,5/16,3/8,59/400,93/200,5490023248/9719169821,13/20,1201146811/1299019798,1,1])
@@ -241,5 +241,5 @@ def quasistatic_noise(sigma, n_nodes,times):
     xi - N(0,sigma^2), and is constant during the gate because of long correlation times
     we have one noise sample per Gauss-Hermite node, with the nodes and weights from quadrature.py.
     """
-    nodes, weights = _scaled_gauss_hermite(n_nodes,sigma)
+    nodes, weights = scaled_gauss_hermite(n_nodes,sigma)
     return nodes[:,None], weights,np.array([times[0],times[-1]])
