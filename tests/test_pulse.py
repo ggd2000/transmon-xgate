@@ -1,9 +1,19 @@
 from src.pulse import pulse
+from pytest import approx
 
-a = [0.10, 0.20, 0.25, 0.094]
-def test_height1():
-    assert pulse(a,3,20)==0.1
-def test_height2():
-    assert pulse(a,12,20)==0.25
-def test_height3():
-    assert pulse(a,20,20)==0.094
+a = [10, 9, 6, 1] #Test heights matching the function Height = 10-t^2
+T = 3 #Test duration of pulse
+funcpulse = pulse(a, T)
+
+def test_allnodes():
+    """Test to check if all the heights given by the cubic spline from pulse.py match the actual heights at the node times."""
+    ylist = []
+    for i in range(len(a)):
+        ylist.append(funcpulse(i))
+    assert ylist == approx(a)
+
+def test_quadratic():
+    """Test to check if the cubic spline exactly matches the assumed test curve Height=10-t^2."""
+    t = 2.5
+    actualval = 3.75
+    assert funcpulse(t) == approx(actualval)
