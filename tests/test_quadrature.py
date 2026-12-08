@@ -2,11 +2,7 @@
 
 import numpy as np
 
-from src.quadrature import (
-        _gauss_hermite, 
-        _scaled_gauss_hermite, 
-        quasistatic_average
-)
+from src.quadrature import _gauss_hermite, scaled_gauss_hermite 
 
 
 def test_gauss_hermite():
@@ -40,7 +36,7 @@ def test_scaled_gauss_hermite():
     """
     N_q = 5
     sigma = 0.5
-    nodes, weights = _scaled_gauss_hermite(N_q, sigma)
+    nodes, weights = scaled_gauss_hermite(N_q, sigma)
 
     rtol = atol = 1e-12
 
@@ -58,12 +54,3 @@ def test_scaled_gauss_hermite():
         analytical = moments[k]
 
         assert np.isclose(numerical[k], analytical, rtol=rtol, atol=atol)
-
-
-def test_quasistatic_average():
-    """
-    Verify that the quasistatic ensemble average is calculated correctly.
-    TBD, namely, still unsure on the structure of `quasistatic_average`. Might
-    wait on density-matrix formulation.
-    """
-    pass

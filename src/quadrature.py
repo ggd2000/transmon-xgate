@@ -34,7 +34,7 @@ def _gauss_hermite(N_q):
     return x, w
 
 
-def _scaled_gauss_hermite(N_q, sigma):
+def scaled_gauss_hermite(N_q, sigma):
     """
     Re-scale Gauss-Hermite nodes and weights for a zero-mean Gaussian
     distribution.
@@ -61,34 +61,3 @@ def _scaled_gauss_hermite(N_q, sigma):
     weights /= np.sqrt(np.pi)
 
     return nodes, weights
-
-
-def quasistatic_average(f, N_q, sigma):
-    """
-    Compute the quasistatic ensemble average via Gauss-Hermite quadrature.
-
-    Args
-    ----
-    f (callable):
-        Function that accepts a noise offset and returns the final density
-        matrix.
-    N_q (int):
-        Quadrature order.
-    sigma (float):
-        Standard deviation of the quasistatic noise.
-
-    Returns
-    -------
-    average (numpy.ndarray):
-        Ensemble-averaged density matrix.
-    """
-    if not callable(f):
-        raise TypeError('`f` must be callable.')
-
-    nodes, weights = _scaled_gauss_hermite(N_q, sigma)
-
-    average = 0.
-    for x, w in zip(nodes, weights):
-        average += w * f(x)
-
-    return average
