@@ -2,7 +2,7 @@
 # Taken from Claude: this whole file (plotting code only).
 #
 # Makes the results figures from the saved runs and the cross-test table:
-#   fig_pulses.png          pulse shapes, GD and NCG, all alpha, with the baseline
+#   fig_pulses.png          pulse shapes, GD (35 and 120 iterations) and NCG, all alpha, with the baseline
 #   fig_convergence.png     J against iteration, GD vs NCG, one panel per alpha
 #   fig_cross_test.png      infidelity under white and QS noise
 #   fig_alpha_tradeoff.png  F_white(alpha) and F_QS(alpha)
@@ -75,15 +75,17 @@ def read_table():
 def fig_pulses():
     t, a0 = baseline_heights()
     tt = np.linspace(0, T, 400)
-    fig, axs = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
-    titles = {"gd": "Gradient descent", "ncg": "Nonlinear conjugate gradient"}
-    for ax, method in zip(axs, ["gd", "ncg"]):
+    fig, axs = plt.subplots(1, 3, figsize=(16, 4.2), sharey=True)
+    panels = [("gd", "", "Gradient descent (35 iterations)"),
+              ("ncg", "", "Nonlinear conjugate gradient (35 iterations)"),
+              ("gd", "_long", "Gradient descent (120 iterations)")]
+    for ax, (method, suffix, title) in zip(axs, panels):
         ax.plot(tt, CubicSpline(t, a0)(tt), color=BASE_COL, lw=1.5, ls="--", label="baseline Gaussian")
         for col, alpha in zip(ALPHA_COL, ALPHAS):
-            a = load_run(method, alpha)["a"]
+            a = np.load(f"{PULSES}/{method}_alpha_{alpha}_edge_1{suffix}.npz")["a"]
             ax.plot(tt, CubicSpline(t, a)(tt), color=col, lw=2, label=f"α = {float(alpha):g}")
             ax.plot(t, a, "o", color=col, ms=4.5, mec="white", mew=1)
-        ax.set_title(titles[method], color=TEXT, fontsize=11, loc="left")
+        ax.set_title(title, color=TEXT, fontsize=11, loc="left")
         ax.set_xlabel("time t (ns)", color=MUTED)
         ax.set_xlim(0, T)
         ax.set_ylim(0, 0.095)
