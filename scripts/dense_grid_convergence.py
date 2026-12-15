@@ -5,10 +5,10 @@ averaging of representative charge-drive pulses.
 
 import numpy as np
 
-from src.evaluate import Evaluate
 from src.baseline import baseline_heights
-from src.propagation import solve_ivp
+from src.evaluate import Evaluate
 from src.fidelity import fidelity, leakage
+from src.propagation import solve_ivp
 from src.pulse import pulse
 
 
@@ -28,10 +28,12 @@ n_traj = 20
 seed = 0
 n_seg = 40
 
-N_g_values = [50, 100, 200]
+N_g_values = [50, 100, 200, 400]
 L = 8.
 
 pulse_names = ['baseline', 'white', 'QS']
+
+N_g_ref = 200
 
 
 ### Functions
@@ -167,9 +169,10 @@ for i, a in enumerate(pulses):
                 f'E_P = {E_P_g[j]:.4e}'
         )
 
-    # Adopt the finest dense-grid solution as the reference
-    F_ref = F_g[-1]
-    P_ref = P_g[-1]
+    # Adopt the 200-pt dense-grid soltuion as the reference 
+    j_ref = N_g_values.index(N_g_ref)
+    F_ref = F_g[j_ref]
+    P_ref = P_g[j_ref]
 
     # Save numerical results
     np.savez(
@@ -181,7 +184,7 @@ for i, a in enumerate(pulses):
             E_P_g = E_P_g,
             F_ref = F_ref,
             P_ref = P_ref,
-            N_g = N_g_values[-1],
+            N_g = N_g_ref,
             L = L,
             a = a,
             T = T,
